@@ -563,3 +563,77 @@ describe('Cost Engine - Routing Edge Cases', () => {
     expect(routingSavings?.monthlySavings).toBeGreaterThan(0);
   });
 });
+
+describe('Cost Engine - High Cache + High Batch Edge Cases', () => {
+  it('should ensure optimizedCost is never negative with high cache and batch percentages', () => {
+    const workload: Workload = {
+      lines: [
+        {
+          id: 'line-1',
+          name: 'Doc Summarizer',
+          provider: 'anthropic',
+          modelId: 'anthropic-claude-3.7-sonnet',
+          requestsPerMonth: 100000,
+          avgInputTokens: 8000,
+          avgOutputTokens: 500,
+          taskType: 'summarisation',
+          qualityRequirement: 'frontier',
+          repeatedPrefixShare: 0.2, // 20% cacheable system prompt
+          batchEligibleShare: 0.8, // 80% batch-eligible traffic
+        },
+      ],
+    };
+
+    const result = optimizeWorkload(workload);
+    const lineBreakdown = result.perLineBreakdown[0];
+
+    // Optimized cost must never be negative
+    expect(lineBreakdown?.optimizedCost).toBeGreaterThanOrEqual(0);
+
+    // Sum of lever savings must equal baseline minus optimized cost
+    const totalLeverSavings = result.leverTotals.reduce(
+      (sum, lever) => sum + lever.monthlySavings,
+      0,
+    );
+    const expectedSavings = result.currentMonthlyCost - result.optimizedMonthlyCost;
+    expect(totalLeverSavings).toBeCloseTo(expectedSavings, 2);
+
+    // Per-workload card's Before - After should match Saves
+    const perLineSavings = (lineBreakdown?.baselineCost ?? 0) - (lineBreakdown?.optimizedCost ?? 0);
+    expect(perLineSavings).toBeCloseTo(lineBreakdown?.savings ?? 0, 2);
+  });
+
+  it('should handle extreme cache and batch percentages without negative costs', () => {
+    const workload: Workload = {
+      lines: [
+        {
+          id: 'line-1',
+          name: 'Extreme Case',
+          provider: 'openai',
+          modelId: 'openai-gpt-4o',
+          requestsPerMonth: 50000,
+          avgInputTokens: 10000,
+          avgOutputTokens: 1000,
+          taskType: 'chat',
+          qualityRequirement: 'frontier',
+          repeatedPrefixShare: 1.0, // 100% cacheable
+          batchEligibleShare: 1.0, // 100% batch-eligible
+        },
+      ],
+    };
+
+    const result = optimizeWorkload(workload);
+    const lineBreakdown = result.perLineBreakdown[0];
+
+    // Even with 100% cache and batch, cost should not be negative
+    expect(lineBreakdown?.optimizedCost).toBeGreaterThanOrEqual(0);
+
+    // Lever sum should still equal baseline minus optimized
+    const totalLeverSavings = result.leverTotals.reduce(
+      (sum, lever) => sum + lever.monthlySavings,
+      0,
+    );
+    const expectedSavings = result.currentMonthlyCost - result.optimizedMonthlyCost;
+    expect(totalLeverSavings).toBeCloseTo(expectedSavings, 2);
+  });
+});

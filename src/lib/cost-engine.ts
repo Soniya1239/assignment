@@ -195,42 +195,32 @@ function calculateCachingSavings(
 
 /**
  * Calculate savings from batch pricing.
- * Applied to remaining non-cached/eligible traffic.
+ * Applied to the remaining cost after previous levers, for batch-eligible traffic.
  */
 function calculateBatchSavings(
   model: Model,
-  requestsPerMonth: number,
-  avgInputTokens: number,
-  avgOutputTokens: number,
+  currentCost: number,
   batchEligibleShare: number,
 ): number {
-  if (model.batchDiscountRate === 0) {
+  if (model.batchDiscountRate === 0 || batchEligibleShare === 0) {
     return 0;
   }
 
-  // Calculate cost for batch-eligible portion
-  const eligibleRequests = requestsPerMonth * batchEligibleShare;
-  const eligibleInputCost =
-    (eligibleRequests * avgInputTokens * model.inputPricePer1M) / 1_000_000;
-  const eligibleOutputCost =
-    (eligibleRequests * avgOutputTokens * model.outputPricePer1M) / 1_000_000;
-  const eligibleTotalCost = eligibleInputCost + eligibleOutputCost;
-
-  // Savings = discount rate * eligible cost
-  return eligibleTotalCost * model.batchDiscountRate;
+  // Batch discount applies only to the batch-eligible portion of the remaining cost
+  // Savings = discount rate * batch-eligible portion of current cost
+  return currentCost * batchEligibleShare * model.batchDiscountRate;
 }
 
 /**
  * Calculate savings from routing.
  * Routes simple requests to small model when task allows routing
  * and selected model isn't already small.
+ * Returns savings as a fraction of the current cost to prevent over-subtraction.
  */
 function calculateRoutingSavings(
   selectedModel: Model,
   taskType: TaskType,
-  requestsPerMonth: number,
-  avgInputTokens: number,
-  avgOutputTokens: number,
+  currentCost: number,
 ): { savings: number; smallModel: Model | null } {
   // Routing only applies if:
   // 1. Task type allows routing (chat, classification, summarisation)
@@ -253,29 +243,21 @@ function calculateRoutingSavings(
     return { savings: 0, smallModel: null };
   }
 
-  // Route 60% of requests to small model, 40% stay on selected model
-  const routedRequests = requestsPerMonth * 0.6;
-  const remainingRequests = requestsPerMonth * 0.4;
+  // Calculate the potential savings ratio from routing
+  // This is the fraction of cost saved by routing 60% to small model
+  const selectedModelCostPerRequest = selectedModel.inputPricePer1M + selectedModel.outputPricePer1M;
+  const smallModelCostPerRequest = smallModel.inputPricePer1M + smallModel.outputPricePer1M;
 
-  // Cost before routing (all on selected model)
-  const costBeforeRouting = calculateModelCost(
-    selectedModel,
-    requestsPerMonth,
-    avgInputTokens,
-    avgOutputTokens,
-  );
+  // Cost before routing: 100% on selected model
+  // Cost after routing: 60% on small model, 40% on selected model
+  const costRatio = (0.6 * smallModelCostPerRequest + 0.4 * selectedModelCostPerRequest) / selectedModelCostPerRequest;
+  const savingsRatio = 1 - costRatio;
 
-  // Cost after routing
-  const routedCost = calculateModelCost(smallModel, routedRequests, avgInputTokens, avgOutputTokens);
-  const remainingCost = calculateModelCost(
-    selectedModel,
-    remainingRequests,
-    avgInputTokens,
-    avgOutputTokens,
-  );
-  const costAfterRouting = routedCost + remainingCost;
+  // Apply this savings ratio to the remaining current cost
+  // This ensures routing doesn't over-subtract from previous lever savings
+  const savings = currentCost * savingsRatio;
 
-  return { savings: costBeforeRouting - costAfterRouting, smallModel };
+  return { savings, smallModel };
 }
 
 // ============================================================================
@@ -338,22 +320,20 @@ export function optimizeWorkload(workload: Workload): OptimizationResult {
       line.avgInputTokens,
       line.repeatedPrefixShare,
     );
-    currentCost -= cachingSavings;
+    currentCost = Math.max(0, currentCost - cachingSavings);
     if (cachingSavings > 0.01) {
       appliedLevers.push('caching');
       leverSavingsMap.set('caching', (leverSavingsMap.get('caching') ?? 0) + cachingSavings);
     }
 
     // === STEP 3: Batch Pricing ===
-    // Apply on remaining non-cached/eligible traffic
+    // Apply to remaining cost after caching, for batch-eligible portion
     const batchSavings = calculateBatchSavings(
       selectedModel,
-      line.requestsPerMonth,
-      line.avgInputTokens,
-      line.avgOutputTokens,
+      currentCost,
       line.batchEligibleShare,
     );
-    currentCost -= batchSavings;
+    currentCost = Math.max(0, currentCost - batchSavings);
     if (batchSavings > 0.01) {
       appliedLevers.push('batch');
       leverSavingsMap.set('batch', (leverSavingsMap.get('batch') ?? 0) + batchSavings);
@@ -361,14 +341,13 @@ export function optimizeWorkload(workload: Workload): OptimizationResult {
 
     // === STEP 4: Routing ===
     // Route simple requests to small model when applicable
+    // Applied to remaining cost after batch pricing
     const { savings: routingSavings } = calculateRoutingSavings(
       selectedModel,
       line.taskType,
-      line.requestsPerMonth,
-      line.avgInputTokens,
-      line.avgOutputTokens,
+      currentCost,
     );
-    currentCost -= routingSavings;
+    currentCost = Math.max(0, currentCost - routingSavings);
     if (routingSavings > 0.01) {
       appliedLevers.push('routing');
       leverSavingsMap.set('routing', (leverSavingsMap.get('routing') ?? 0) + routingSavings);
@@ -377,7 +356,7 @@ export function optimizeWorkload(workload: Workload): OptimizationResult {
     // === STEP 5: Meterline Committed Capacity ===
     // Flat 20% discount applied at the end
     const committedCapacityDiscount = currentCost * 0.2;
-    currentCost -= committedCapacityDiscount;
+    currentCost = Math.max(0, currentCost - committedCapacityDiscount);
     appliedLevers.push('committedCapacity');
     leverSavingsMap.set(
       'committedCapacity',
@@ -481,7 +460,7 @@ function generateModelOptions(
     monthlyCost: optimizedCost,
     qualityScore: selectedModel.qualityScoreByTask[line.taskType],
     tradeOffNote: 'Selected model after optimization',
-    recommendationReason: getRecommendationReason(selectedModel, line, baselineCost),
+    recommendationReason: getRecommendationReason(selectedModel, line, baselineCost, baselineCost - optimizedCost),
   };
 
   // Find alternative models (same provider, different tiers)
@@ -525,8 +504,25 @@ function generateModelOptions(
 
 /**
  * Generate a one-sentence recommendation reason for a model.
+ * If actualSavings is provided, it will be used instead of calculating from base cost.
  */
-function getRecommendationReason(model: Model, line: WorkloadLine, baselineCost: number): string {
+function getRecommendationReason(
+  model: Model,
+  line: WorkloadLine,
+  baselineCost: number,
+  actualSavings?: number,
+): string {
+  const qualityScore = model.qualityScoreByTask[line.taskType];
+
+  // Use actual savings if provided (for selected model after optimization)
+  if (actualSavings !== undefined) {
+    if (actualSavings > 0.01) {
+      return `Saves $${actualSavings.toFixed(2)}/month with quality score ${qualityScore}.`;
+    }
+    return `Optimized cost with quality score ${qualityScore}.`;
+  }
+
+  // Otherwise, calculate from base model cost (for alternative models)
   const cost = calculateModelCost(
     model,
     line.requestsPerMonth,
@@ -534,7 +530,6 @@ function getRecommendationReason(model: Model, line: WorkloadLine, baselineCost:
     line.avgOutputTokens,
   );
   const costDiff = baselineCost - cost;
-  const qualityScore = model.qualityScoreByTask[line.taskType];
 
   if (costDiff > 0) {
     return `Saves $${costDiff.toFixed(2)}/month with quality score ${qualityScore}.`;
