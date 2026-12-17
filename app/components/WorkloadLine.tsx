@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { MODELS, Provider, TaskType, QualityRequirement } from '@/data/models';
+import TokenEstimatorModal from './TokenEstimatorModal';
 
 interface WorkloadLineProps {
   id: string;
@@ -59,6 +61,7 @@ export default function WorkloadLine({
   onRemove,
 }: WorkloadLineProps) {
   const providerModels = MODELS.filter((m) => m.provider === provider);
+  const [estimatorOpen, setEstimatorOpen] = useState(false);
 
   const handleQuickRequestPreset = (value: number) => {
     onChange('requestsPerMonth', value);
@@ -195,32 +198,54 @@ export default function WorkloadLine({
       </div>
 
       {/* Third Row: Input/Output Tokens */}
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-            Avg Input Tokens
-          </label>
-          <input
-            type="number"
-            value={avgInputTokens}
-            onChange={(e) => onChange('avgInputTokens', Number(e.target.value))}
-            min="0"
-            className="w-full px-2 py-1.5 text-sm font-mono tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-500 dark:focus:ring-slate-400"
-          />
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Average tokens
+          </span>
+          <button
+            type="button"
+            onClick={() => setEstimatorOpen(true)}
+            aria-label="Estimate tokens"
+            className="px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-md transition-colors"
+          >
+            Estimate Tokens
+          </button>
         </div>
-        <div>
-          <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-            Avg Output Tokens
-          </label>
-          <input
-            type="number"
-            value={avgOutputTokens}
-            onChange={(e) => onChange('avgOutputTokens', Number(e.target.value))}
-            min="0"
-            className="w-full px-2 py-1.5 text-sm font-mono tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-500 dark:focus:ring-slate-400"
-          />
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+              Avg Input Tokens
+            </label>
+            <input
+              type="number"
+              value={avgInputTokens}
+              onChange={(e) => onChange('avgInputTokens', Number(e.target.value))}
+              min="0"
+              className="w-full px-2 py-1.5 text-sm font-mono tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-500 dark:focus:ring-slate-400"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
+              Avg Output Tokens
+            </label>
+            <input
+              type="number"
+              value={avgOutputTokens}
+              onChange={(e) => onChange('avgOutputTokens', Number(e.target.value))}
+              min="0"
+              className="w-full px-2 py-1.5 text-sm font-mono tabular-nums bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-500 dark:focus:ring-slate-400"
+            />
+          </div>
         </div>
       </div>
+
+      <TokenEstimatorModal
+        open={estimatorOpen}
+        onClose={() => setEstimatorOpen(false)}
+        onApplyInput={(tokens) => onChange('avgInputTokens', tokens)}
+        onApplyOutput={(tokens) => onChange('avgOutputTokens', tokens)}
+      />
 
       {/* Fourth Row: Sliders */}
       <div className="grid grid-cols-2 gap-3">

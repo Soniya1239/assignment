@@ -1,14 +1,19 @@
 'use client';
 
 import { useState } from 'react';
+import type { OptimizationResult, Workload } from '@/lib/cost-engine';
+import ExportReportMenu from './ExportReportMenu';
+import { PricingModelsButton } from './ModelExplorerModal';
 
 interface HeaderProps {
+  workload: Workload;
+  result: OptimizationResult | null;
   onLoadSample: () => void;
   onReset: () => void;
   onShare: () => void;
 }
 
-export default function Header({ onLoadSample, onReset, onShare }: HeaderProps) {
+export default function Header({ workload, result, onLoadSample, onReset, onShare }: HeaderProps) {
   const [showToast, setShowToast] = useState(false);
 
   const handleShare = () => {
@@ -38,20 +43,27 @@ export default function Header({ onLoadSample, onReset, onShare }: HeaderProps) 
             </div>
 
             {/* Action Buttons */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               <button
+                type="button"
                 onClick={onLoadSample}
                 className="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
               >
                 Load Sample
               </button>
               <button
+                type="button"
                 onClick={onReset}
                 className="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
               >
                 Reset
               </button>
+              <PricingModelsButton className="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">
+                Pricing & Models
+              </PricingModelsButton>
+              <ExportReportMenu workload={workload} result={result} />
               <button
+                type="button"
                 onClick={handleShare}
                 className="px-3 py-2 text-sm font-semibold text-white bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-md transition-colors"
               >

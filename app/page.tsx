@@ -165,6 +165,8 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <Header
+        workload={{ lines: workloadLines }}
+        result={optimizationResult}
         onLoadSample={handleLoadSample}
         onReset={handleReset}
         onShare={handleShare}

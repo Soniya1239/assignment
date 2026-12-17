@@ -1,5 +1,6 @@
 import { OptimizationResult } from '@/lib/cost-engine';
 import KPICards from './KPICards';
+import { PricingModelsButton } from './ModelExplorerModal';
 import SavingsBreakdown from './SavingsBreakdown';
 import WorkloadRecommendations from './WorkloadRecommendations';
 
@@ -65,7 +66,11 @@ export default function OptimizationDashboard({ result }: OptimizationDashboardP
           >
             MODEL_TIERS.md
           </a>{' '}
-          for details.
+          for details. Browse the live catalog in{' '}
+          <PricingModelsButton className="text-slate-700 dark:text-slate-300 underline hover:text-slate-900 dark:hover:text-slate-100">
+            Pricing & Models
+          </PricingModelsButton>
+          .
         </p>
       </div>
     </div>

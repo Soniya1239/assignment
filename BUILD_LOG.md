@@ -72,30 +72,28 @@ This document tracks the development progress of the LLM Cost Optimizer project.
 
 ---
 
-## Day 3: [Template]
+## Day 3 — 2026-12-17
 
-### Date
-[TBD]
+**Hours worked:** this session
 
-### Objectives
-- [ ] Objective 1
-- [ ] Objective 2
+**Shipped today:**
+- Export Report menu in the header (`app/components/ExportReportMenu.tsx`) with three client-side actions and toast confirmation: copy an executive Markdown summary, download `meterline-optimization-report.json`, and download `meterline-optimization-report.csv`
+- Pure report formatter in `src/lib/export-report.ts`. Dollar figures are copied from `optimizeWorkload` output. JSON includes input workloads, documented engine assumptions, lever breakdowns, and per-workload recommendations. CSV is one row per workload line. Markdown includes current spend, optimized spend, monthly and annualized savings, top levers, and a `Workload | Current -> Recommended | Before | After | Savings` table
+- Estimate Tokens helper on each workload line (`app/components/TokenEstimatorModal.tsx`) with live character, word, and token counts. Applied tokens use `Math.ceil(characters / 4)`. The modal notes the word-based `Math.ceil(words * 1.33)` comparison. Apply to Input Tokens and Apply to Output Tokens write the estimate onto that line and close the modal
+- Pricing & Models explorer (`app/components/ModelExplorerModal.tsx`) opened from the header and the methodology footer. Search, provider pills derived from `src/data/models.ts`, sort dropdown plus sortable columns, tier badges, and monospace prices for all 18 models
+- Modals and the export menu dismiss on Escape. Modals also dismiss on backdrop click
+- Unit tests: `src/lib/__tests__/export-report.test.ts` and `src/lib/__tests__/token-estimator.test.ts`
+- Existing localStorage persistence, `?w=` sharing, and `src/lib/cost-engine.ts` math were left unchanged
 
-### Completed Tasks
+**Learned:**
+- Report formatting stays trustworthy when it only serializes engine output. Recomputing levers in the exporter would risk a second, drifting cost model
+- `ceil(characters / 4)` is the value written back to the form. Showing the word heuristic beside it keeps the approximation honest without making two competing Apply actions
+- Provider filter pills should be derived from the catalog so a new provider shows up without a UI edit
 
-#### 1. [Category]
-- [ ] Task 1
-- [ ] Task 2
+**Stuck on:**
+- Official pricing pages are still marked TODO in `src/data/models.ts`. The explorer displays those catalog numbers as-is
 
-### Notes
-
-[Notes here]
-
-### Next Steps
-
-- [ ] Next step 1
-- [ ] Next step 2
-
-### Open Issues
-
-[Issues here]
+**Tomorrow:**
+- Manually verify catalog prices against official provider pages and clear the TODO markers
+- Add component tests for the export menu, token estimator, and model explorer interactions
+- Check the header action row on a narrow phone width and tighten wrapping if the new buttons collide with the brand
