@@ -71,15 +71,23 @@ function sortOptionId(key: SortKey, dir: SortDir): string {
 export function PricingModelsButton({
   className,
   children,
+  'aria-label': ariaLabel,
 }: {
   className?: string;
   children?: ReactNode;
+  'aria-label'?: string;
 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={className}>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label={ariaLabel}
+        className={className}
+      >
         {children ?? 'Pricing & Models'}
       </button>
       <ModelExplorerModal open={open} onClose={() => setOpen(false)} />

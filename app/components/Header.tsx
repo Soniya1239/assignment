@@ -47,6 +47,7 @@ export default function Header({ workload, result, onLoadSample, onReset, onShar
               <button
                 type="button"
                 onClick={onLoadSample}
+                aria-label="Load sample workload data"
                 className="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
               >
                 Load Sample
@@ -54,17 +55,22 @@ export default function Header({ workload, result, onLoadSample, onReset, onShar
               <button
                 type="button"
                 onClick={onReset}
+                aria-label="Reset workload"
                 className="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
               >
                 Reset
               </button>
-              <PricingModelsButton className="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors">
+              <PricingModelsButton
+                aria-label="Open pricing and models explorer"
+                className="px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors"
+              >
                 Pricing & Models
               </PricingModelsButton>
               <ExportReportMenu workload={workload} result={result} />
               <button
                 type="button"
                 onClick={handleShare}
+                aria-label="Copy shareable workload link to clipboard"
                 className="px-3 py-2 text-sm font-semibold text-white bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-md transition-colors"
               >
                 Share Link
@@ -76,7 +82,11 @@ export default function Header({ workload, result, onLoadSample, onReset, onShar
 
       {/* Toast Notification */}
       {showToast && (
-        <div className="fixed top-4 right-4 z-50 px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-md shadow-lg animate-in fade-in slide-in-from-top-2">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-4 right-4 z-50 px-4 py-2 bg-emerald-500 text-white text-sm font-medium rounded-md shadow-lg animate-in fade-in slide-in-from-top-2"
+        >
           Link copied to clipboard!
         </div>
       )}

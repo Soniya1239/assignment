@@ -97,3 +97,27 @@ This document tracks the development progress of the LLM Cost Optimizer project.
 - Manually verify catalog prices against official provider pages and clear the TODO markers
 - Add component tests for the export menu, token estimator, and model explorer interactions
 - Check the header action row on a narrow phone width and tighten wrapping if the new buttons collide with the brand
+
+---
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** this session
+
+**Shipped today:**
+- README.md overhaul: portfolio-ready overview covering key features (cost engine, localStorage/URL workload persistence, Export Report in Markdown/JSON/CSV, Token Estimator modal, 18-model Pricing & Quality Explorer), tech stack, setup (`npm install`, `npm run dev`), test commands (`npm run test:run`, `npm run lint`, `npx tsc --noEmit`), project structure, and a screenshots placeholder
+- Accessibility polish: `aria-label`s on header actions (Load Sample, Reset, Share Link, Pricing & Models) and the export menu trigger; `aria-haspopup="dialog"` on the Pricing & Models button; `role="status"`/`aria-live="polite"` on the share toast; `focus-visible` background on export menu items; global emerald `:focus-visible` outline in `globals.css` for consistent keyboard focus rings
+- Empty state in `OptimizationDashboard.tsx` when no workloads exist, with "Add Workload" (delegates to the Workload Builder add button via `add-workload-button` id) and "Load Sample Data" actions
+- Production verification: `npx tsc --noEmit`, `npm run lint`, `npm run test:run`, and `npm run build` all pass clean
+
+**Learned:**
+- A single global `:focus-visible` rule in `globals.css` gives every interactive element a visible focus ring without touching each component's class list
+- Keeping the empty-state "Add Workload" action in the dashboard while the line-creation logic stays in `WorkloadBuilder` avoids duplicating defaults — a stable DOM id lets the dashboard trigger the existing button
+
+**Stuck on:**
+- None
+
+**Tomorrow:**
+- Capture real screenshots for the README placeholder
+- Manually verify catalog prices against official provider pages and clear the TODO markers in `src/data/models.ts`
+- Consider component tests for the new empty-state and accessibility attributes

@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MeterLine — LLM Cost Optimization Dashboard
+
+MeterLine is a deterministic cost-optimization tool for teams running workloads across multiple LLM providers. It models your workloads, applies five non-overlapping cost levers, and shows exactly where the savings come from — with exportable reports and a browsable catalog of 18 models.
+
+## Key Features
+
+- **Cost Optimization Engine** — `src/lib/cost-engine.ts` computes current vs. optimized monthly and annual spend by applying five levers in strict order (model downgrade → prompt caching → batch pricing → routing → committed capacity) so savings never double-count.
+- **Workload Persistence** — workloads are saved to `localStorage` automatically and can be shared via a base64-encoded URL (`?w=...`), so a configuration can be sent to a teammate or bookmarked.
+- **Workload Builder** — add, duplicate, and remove workload lines with per-line controls for requests/month, input/output tokens, task type, quality floor, cacheable prefix share, and batch-eligible share.
+- **Token Estimator** — a modal that estimates token counts from pasted prompt/response text (character and word heuristics) and applies the result directly to a workload line.
+- **Pricing & Quality Explorer** — an in-app modal cataloging all 18 supported models across 6 providers, with search, provider filters, sorting, and per-task quality scores.
+- **Export Report** — generate an executive summary (Markdown to clipboard), a structured JSON report, or a CSV breakdown, all derived directly from engine output.
+- **18-Model Catalog** — deterministic pricing data in `src/data/models.ts`, documented in `PRICING_SOURCES.md` and `MODEL_TIERS.md`.
+
+## Tech Stack
+
+- [Next.js](https://nextjs.org/) 16 (App Router) + React 19
+- TypeScript (strict mode)
+- Tailwind CSS 4
+- Vitest for unit tests
+- Zod for schema validation
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Click **Load Sample** in the header to see a pre-built SaaS workload (support chatbot, doc summarizer, PR code reviewer) with live optimization results.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testing & Verification
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run test:run    # run the Vitest suite once (30 tests)
+npm run test        # watch mode
+npm run lint        # ESLint
+npx tsc --noEmit    # type-check
+npm run build       # production build
+```
 
-## Learn More
+## Screenshots
 
-To learn more about Next.js, take a look at the following resources:
+<!-- TODO: add screenshots of the dashboard, workload builder, export menu, token estimator, and pricing explorer -->
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+app/                  Next.js App Router pages and components
+app/components/       UI components (Header, WorkloadBuilder, modals, dashboard)
+src/lib/              cost-engine.ts, export-report.ts, token-estimator.ts
+src/lib/__tests__/    Vitest unit tests
+src/data/models.ts    18-model pricing & quality catalog
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `BUILD_LOG.md` for the day-by-day development history and `TESTS.md` for test coverage details.

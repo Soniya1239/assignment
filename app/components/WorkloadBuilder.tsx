@@ -81,7 +81,9 @@ export default function WorkloadBuilder({ lines, onChange }: WorkloadBuilderProp
           Workload Builder
         </h2>
         <button
+          id="add-workload-button"
           onClick={handleAddLine}
+          aria-label="Add a new workload line"
           className="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-white bg-emerald-500 hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-md transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

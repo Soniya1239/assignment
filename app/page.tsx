@@ -181,7 +181,11 @@ export default function Home() {
 
           {/* Right Panel - Optimization Dashboard */}
           <div className="space-y-6">
-            <OptimizationDashboard result={optimizationResult} />
+            <OptimizationDashboard
+              result={optimizationResult}
+              onAddWorkload={() => document.getElementById('add-workload-button')?.click()}
+              onLoadSample={handleLoadSample}
+            />
           </div>
         </div>
       </main>

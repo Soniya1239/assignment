@@ -103,6 +103,7 @@ export default function ExportReportMenu({ workload, result }: ExportReportMenuP
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls="export-report-menu"
+          aria-label="Export optimization report"
           disabled={!canExport}
           title={canExport ? 'Export optimization report' : 'Add a workload to export a report'}
           onClick={() => setOpen((value) => !value)}
@@ -125,7 +126,7 @@ export default function ExportReportMenu({ workload, result }: ExportReportMenuP
               type="button"
               role="menuitem"
               onClick={() => void copySummary()}
-              className="block w-full px-3 py-2.5 text-left hover:bg-slate-800 transition-colors"
+              className="block w-full px-3 py-2.5 text-left hover:bg-slate-800 focus-visible:bg-slate-800 transition-colors"
             >
               <span className="block text-sm font-medium text-slate-100">Copy Executive Summary (Markdown)</span>
               <span className="block text-xs text-slate-400 mt-0.5">Slack, email, or PR-ready summary</span>
@@ -134,7 +135,7 @@ export default function ExportReportMenu({ workload, result }: ExportReportMenuP
               type="button"
               role="menuitem"
               onClick={downloadJson}
-              className="block w-full px-3 py-2.5 text-left border-t border-slate-800 hover:bg-slate-800 transition-colors"
+              className="block w-full px-3 py-2.5 text-left border-t border-slate-800 hover:bg-slate-800 focus-visible:bg-slate-800 transition-colors"
             >
               <span className="block text-sm font-medium text-slate-100">Download JSON Report</span>
               <span className="block text-xs text-slate-400 mt-0.5">{JSON_REPORT_FILENAME}</span>
@@ -143,7 +144,7 @@ export default function ExportReportMenu({ workload, result }: ExportReportMenuP
               type="button"
               role="menuitem"
               onClick={downloadCsv}
-              className="block w-full px-3 py-2.5 text-left border-t border-slate-800 hover:bg-slate-800 transition-colors"
+              className="block w-full px-3 py-2.5 text-left border-t border-slate-800 hover:bg-slate-800 focus-visible:bg-slate-800 transition-colors"
             >
               <span className="block text-sm font-medium text-slate-100">Download CSV</span>
               <span className="block text-xs text-slate-400 mt-0.5">{CSV_REPORT_FILENAME}</span>
