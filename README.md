@@ -39,6 +39,26 @@ npx tsc --noEmit    # type-check
 npm run build       # production build
 ```
 
+## Deployment (Vercel)
+
+**Live Demo:** <!-- TODO: add live demo URL after deploying -->
+
+MeterLine deploys to Vercel with zero configuration — the repo contains no hardcoded URLs and uses the standard `npm run build` output.
+
+1. Push this repo to GitHub.
+2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
+3. Vercel auto-detects Next.js — accept the defaults (build command `npm run build`, output `.next`).
+4. Click **Deploy**. The app is fully client-side/static, so no environment variables are required.
+5. (Optional) Add a custom domain under **Project → Settings → Domains**.
+
+To deploy manually from the CLI:
+
+```bash
+npm i -g vercel
+vercel        # preview deployment
+vercel --prod # production deployment
+```
+
 ## Screenshots
 
 <!-- TODO: add screenshots of the dashboard, workload builder, export menu, token estimator, and pricing explorer -->

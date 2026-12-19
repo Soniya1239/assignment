@@ -121,3 +121,27 @@ This document tracks the development progress of the LLM Cost Optimizer project.
 - Capture real screenshots for the README placeholder
 - Manually verify catalog prices against official provider pages and clear the TODO markers in `src/data/models.ts`
 - Consider component tests for the new empty-state and accessibility attributes
+
+---
+
+## Day 5 — 2026-12-19
+
+**Hours worked:** this session
+
+**Shipped today:**
+- SEO & metadata polish in `app/layout.tsx`: title updated to "MeterLine — LLM Cost Optimization Dashboard", expanded description, and Open Graph tags (`og:title`, `og:description`, `og:type: website`)
+- New SVG favicon at `app/icon.svg` — emerald "M" mark on a dark slate rounded square matching the app's theme (picked up automatically by Next.js file conventions)
+- Vercel deployment prep: verified `next.config.ts` and `package.json` are deploy-ready (standard `next build`, no hardcoded localhost URLs anywhere in the repo), and added a "Deployment (Vercel)" section to README.md with step-by-step import instructions, CLI alternative, and a Live Demo URL placeholder
+- Final production verification: `npx tsc --noEmit`, `npm run lint`, `npm run test:run` (30/30), and `npm run build` all pass clean
+
+**Learned:**
+- Next.js App Router file conventions make favicon + metadata nearly free: `app/icon.svg` is served automatically and `export const metadata` covers OG tags without extra config
+- A fully client-side app with localStorage persistence needs no env vars or server config on Vercel — static prerender is sufficient
+
+**Stuck on:**
+- None
+
+**Tomorrow:**
+- Deploy to Vercel and fill in the Live Demo URL in README.md
+- Capture real screenshots for the README placeholder
+- Manually verify catalog prices against official provider pages and clear the TODO markers in `src/data/models.ts`
