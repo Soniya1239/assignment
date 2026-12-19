@@ -1,5 +1,8 @@
 # MeterLine — LLM Cost Optimization Dashboard
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://your-app.vercel.app)
+[![GitHub](https://img.shields.io/badge/GitHub-Soniya1239%2Fassignment-181717?logo=github)](https://github.com/Soniya1239/assignment)
+
 MeterLine is a deterministic cost-optimization tool for teams running workloads across multiple LLM providers. It models your workloads, applies five non-overlapping cost levers, and shows exactly where the savings come from — with exportable reports and a browsable catalog of 18 models.
 
 ## Key Features
@@ -49,6 +52,7 @@ MeterLine deploys to Vercel with zero configuration — the repo contains no har
 2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
 3. Vercel auto-detects Next.js — accept the defaults (build command `npm run build`, output `.next`).
 4. Click **Deploy**. The app is fully client-side/static, so no environment variables are required.
+5. (Optional) Set `NEXT_PUBLIC_SITE_URL` to your production domain (e.g. `https://your-app.vercel.app`) under **Project → Settings → Environment Variables** so Open Graph/Twitter image URLs resolve correctly. Without it, `http://localhost:3000` is used as a fallback.
 5. (Optional) Add a custom domain under **Project → Settings → Domains**.
 
 To deploy manually from the CLI:
@@ -72,5 +76,15 @@ src/lib/              cost-engine.ts, export-report.ts, token-estimator.ts
 src/lib/__tests__/    Vitest unit tests
 src/data/models.ts    18-model pricing & quality catalog
 ```
+
+## Decisions
+
+Five engineering/product trade-offs we made deliberately:
+
+1. **Client-side deterministic engine over a server API** — the cost math runs in the browser as a pure function. We gave up server-side control and easy persistence in exchange for zero marginal cost per report, total auditability ("deterministic" is provable by reading the code), and a privacy story: workload data never leaves the user's machine.
+2. **LLM for parsing only, never for math** — the plain-English intake uses an LLM strictly to turn prose into structured fields; `optimizeWorkload` remains pure arithmetic. We accepted a bounded external dependency (with graceful fallback) rather than letting a probabilistic model anywhere near dollar figures.
+3. **Strict Zod enums over flexible/free-form output** — provider, task type, and quality requirement are closed enums; anything the LLM invents is rejected. Less forgiving, but bad input fails loudly at the boundary instead of silently corrupting cost calculations.
+4. **localStorage + `?w=` URLs over accounts** — workloads persist locally and share via encoded URLs. We traded cross-device sync and analytics for zero-friction onboarding (no signup) and a smaller attack surface; accounts are the documented next step at real scale.
+5. **In-memory rate limiting over Redis** — the intake route uses a per-process Map (10/hr per IP, 300/day global). It's imperfect on serverless (resets per instance) but adds zero infrastructure for an assignment-scale deployment; ARCHITECTURE.md documents the Redis/Upstash upgrade path.
 
 See `BUILD_LOG.md` for the day-by-day development history and `TESTS.md` for test coverage details.

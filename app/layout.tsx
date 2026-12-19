@@ -15,6 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   title: "MeterLine — LLM Cost Optimization Dashboard",
   description:
     "Optimize your LLM spending with deterministic cost analysis across 18 models from 6 providers. Model downgrades, prompt caching, batch pricing, routing, and committed capacity — with exportable reports.",
@@ -23,6 +24,12 @@ export const metadata: Metadata = {
     description:
       "Deterministic LLM cost optimization across 18 models from 6 providers, with workload persistence, shareable configs, and Markdown/JSON/CSV report exports.",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MeterLine — LLM Cost Optimization Dashboard",
+    description:
+      "Deterministic LLM cost optimization across 18 models from 6 providers.",
   },
 };
 

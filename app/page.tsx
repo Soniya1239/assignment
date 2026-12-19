@@ -5,6 +5,7 @@ import { optimizeWorkload, type Workload } from '@/lib/cost-engine';
 import Header from './components/Header';
 import WorkloadBuilder, { WorkloadLineData } from './components/WorkloadBuilder';
 import OptimizationDashboard from './components/OptimizationDashboard';
+import PlainEnglishIntake from './components/PlainEnglishIntake';
 
 const STORAGE_KEY = 'meterline-workload';
 
@@ -176,6 +177,14 @@ export default function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Left Panel - Workload Builder */}
           <div className="space-y-6">
+            <PlainEnglishIntake
+              onAddLines={(lines) =>
+                setWorkloadLines((prev) => [
+                  ...prev,
+                  ...lines.map((line) => ({ ...line, id: generateUniqueId() })),
+                ])
+              }
+            />
             <WorkloadBuilder lines={workloadLines} onChange={setWorkloadLines} />
           </div>
 

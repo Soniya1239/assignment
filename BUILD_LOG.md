@@ -145,3 +145,33 @@ This document tracks the development progress of the LLM Cost Optimizer project.
 - Deploy to Vercel and fill in the Live Demo URL in README.md
 - Capture real screenshots for the README placeholder
 - Manually verify catalog prices against official provider pages and clear the TODO markers in `src/data/models.ts`
+
+---
+
+## Day 6 — 2026-12-20
+
+**Hours worked:** this session
+
+**Shipped today:**
+- Plain-English Workload Intake: `POST /api/intake` route with 1500-char input cap, per-IP rate limit (10/hour) plus 300/day global cap, 8s LLM timeout, OpenAI `gpt-4o-mini` primary with Gemini 2.0 Flash fallback, and `{ ok:false, fallback:true }` degradation when no API key is configured or the call fails
+- `src/lib/intake.ts` Zod schemas (`IntakeLineSchema`, `IntakeResponseSchema`) validating LLM output against the same provider/task/quality enums as the cost engine, plus `inferredFields` for transparency
+- `app/components/PlainEnglishIntake.tsx` rendered above the Workload Builder: description textarea with char counter, loading state, editable preview with amber "inferred" badges per field, and Add/Discard actions that append lines with client-generated UUIDs
+- 8 new Vitest tests in `src/lib/__tests__/intake.test.ts` (valid payload, bad provider, missing fields, out-of-range shares, negative tokens, empty/malformed responses) — suite now 38/38 green
+- GitHub Actions CI at `.github/workflows/ci.yml` (checkout@v4, setup-node@v4 Node 20 + npm cache, `npm ci` → lint → tsc → test:run) on push/PR to main
+- Dynamic OG image `app/opengraph-image.tsx` (1200×630, `next/og`) and `twitter: summary_large_image` metadata; `metadataBase` via `NEXT_PUBLIC_SITE_URL`
+- Credex Round 1 documentation set: ARCHITECTURE.md, DEVLOG.md, RETRO.md, PROMPTS.md, GTM.md, UNIT_ECONOMICS.md, LANDING_COPY.md, METRICS.md, CUSTOMER_CONVERSATIONS.md template
+
+**Learned:**
+- Next.js `cacheComponents` forbids `runtime = "edge"` on metadata image routes — `ImageResponse` works fine on the Node runtime instead
+- `metadataBase` must be set explicitly or OG image URLs fall back to `localhost` in production; an env-var-driven base keeps previews working everywhere
+- Keeping the LLM strictly in the parsing path (never the math path) preserves the deterministic-engine story that makes the product trustworthy
+- Zod schemas shared between API route, client preview, and tests catch malformed LLM output at three boundaries for the price of one definition
+
+**Stuck on:**
+- In-memory rate limiting resets on deploy/restart and won't coordinate across serverless instances — acceptable for the assignment, flagged for Redis/Upstash in ARCHITECTURE.md
+- LLM output quality can't be fully verified without a live API key; the fallback path keeps the app functional regardless
+
+**Tomorrow:**
+- Deploy to Vercel, set `NEXT_PUBLIC_SITE_URL`, capture the live URL into README + OG metadata, and take real screenshots
+- Run 3 real developer interviews for CUSTOMER_CONVERSATIONS.md
+- Verify catalog prices against official provider pages and clear TODO markers in `src/data/models.ts`
