@@ -6,8 +6,6 @@ import {
   type IntakeResponse,
 } from '@/lib/intake';
 
-export const runtime = 'nodejs';
-
 const LLM_TIMEOUT_MS = 8000;
 const MAX_LINES = 10;
 
