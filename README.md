@@ -4,8 +4,8 @@ MeterLine is a deterministic cost-optimization tool for teams running workloads 
 
 ## Links
 
-- **Live Demo:** `https://your-project-name.vercel.app` *(update after deploying to Vercel)*
-- **GitHub Repository:** `https://github.com/your-username/your-repo-name` *(replace with your GitHub URL)*
+- **Live Demo:** https://meterline-eight.vercel.app/
+- **GitHub Repository:** https://github.com/Soniya1239/assignment
 
 ## Key Features
 
