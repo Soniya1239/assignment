@@ -1,7 +1,7 @@
 # MeterLine — LLM Cost Optimization Dashboard
 
-[![Live Demo]https://meterline-eight.vercel.app/
-[![GitHub]https://github.com/Soniya1239/assignmen
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://meterline-eight.vercel.app/)
+[![GitHub](https://img.shields.io/badge/GitHub-Soniya1239%2Fassignment-181717?logo=github)](https://github.com/Soniya1239/assignment)
 
 MeterLine is a deterministic cost-optimization tool for teams running workloads across multiple LLM providers. It models your workloads, applies five non-overlapping cost levers, and shows exactly where the savings come from — with exportable reports and a browsable catalog of 18 models.
 
@@ -36,6 +36,9 @@ npm run test        # watch mode
 npm run lint        # ESLint
 npx tsc --noEmit    # type-check
 npm run build       # production build
+Deployment (Vercel)
+Live Demo: https://meterline-eight.vercel.app/
+
 To deploy manually from the CLI:
 
 Bash
